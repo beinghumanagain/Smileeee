@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smile Unlock</title>
+
+<script defer src="https://cdn.jsdelivr.net/npm/face-api.js"></script>
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    font-family: Arial;
+    color: white;
+}
+
+.card {
+    text-align: center;
+    background: rgba(255,255,255,0.08);
+    padding: 30px;
+    border-radius: 15px;
+    width: 300px;
+    backdrop-filter: blur(10px);
+}
+
+video {
+    width: 100%;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+
+button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    background: #38bdf8;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <h3 id="text">Click start and smile 😊</h3>
+    <button onclick="startCamera()">Start</button>
+    <video id="video" autoplay muted></video>
+</div>
+
+<script>
+const video = document.getElementById("video");
+const text = document.getElementById("text");
+
+async function startCamera() {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+    video.srcObject = stream;
+
+    text.innerHTML = "Loading AI model...";
+
+    await faceapi.nets.tinyFaceDetector.loadFromUri('https://justadudewhohacks.github.io/face-api.js/models');
+    await faceapi.nets.faceExpressionNet.loadFromUri('https://justadudewhohacks.github.io/face-api.js/models');
+
+    text.innerHTML = "Smile to unlock 😄";
+
+    setInterval(async () => {
+        const detections = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceExpressions();
+
+        if (detections && detections.expressions.happy > 0.7) {
+            text.innerHTML = `
+            <h2>Good luck, Manisha 💙</h2>
+            <p>You've already done the hard part.<br>Go show it.</p>
+            <p><b>You’ve got this.</b></p>
+            `;
+            video.srcObject.getTracks().forEach(track => track.stop());
+        }
+    }, 1000);
+}
+</script>
+
+</body>
+</html>
